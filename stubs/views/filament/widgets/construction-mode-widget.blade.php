@@ -50,6 +50,7 @@
                 </x-filament::button>
 
                 {{-- Lien vers les paramètres --}}
+                @if(\App\Filament\Pages\AdminSettingsPage::canAccess())
                 <x-filament::button
                     href="{{ \App\Filament\Pages\AdminSettingsPage::getUrl() }}"
                     color="gray"
@@ -60,6 +61,7 @@
                     <x-heroicon-m-cog-6-tooth class="w-4 h-4 mr-2" />
                     Paramètres
                 </x-filament::button>
+                @endif
             </div>
         </div>
 

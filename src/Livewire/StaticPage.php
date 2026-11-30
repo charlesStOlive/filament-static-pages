@@ -2,12 +2,14 @@
 
 namespace CharlesStOlive\FilamentStaticPages\Livewire;
 
-use Livewire\Component;
 use CharlesStOlive\FilamentStaticPages\Livewire\Concerns\HandlesConstructionMode;
+use CharlesStOlive\FilamentStaticPages\Livewire\Concerns\RendersStaticPage;
+use Livewire\Component;
 
 class StaticPage extends Component
 {
     use HandlesConstructionMode;
+    use RendersStaticPage;
 
     public mixed $page;
 
@@ -29,16 +31,5 @@ class StaticPage extends Component
         if (! $this->page) {
             abort(404, "Page '{$slug}' non trouvée");
         }
-    }
-
-    public function render()
-    {
-        return view(config('filament-static-pages.front.view', 'filament-static-pages::livewire.static-page'))
-            ->layout(config('filament-static-pages.front.layout', 'layouts.front'), [
-                'hasForm' => $this->page->has_form,
-                'metaDescription' => $this->page->meta_description,
-                'metaKeywords' => $this->page->meta_keywords,
-            ])
-            ->title($this->page->titre);
     }
 }

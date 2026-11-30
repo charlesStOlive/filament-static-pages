@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Passage d'un site existant au multilingue (filament-static-pages.localization.enabled) : titre et meta_keywords
+ * deviennent des colonnes texte, assez grandes pour un tableau par langue en JSON. Les valeurs ne changent pas : une
+ * chaîne déjà enregistrée devient la langue par défaut au prochain enregistrement de la page dans le B.O.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $tableName = config('filament-static-pages.table_name', 'cms_pages');
+
+        Schema::table($tableName, function (Blueprint $table) {
+            $table->text('titre')->change();
+            $table->text('meta_keywords')->nullable()->change();
+        });
+    }
+
+    public function down(): void
+    {
+        $tableName = config('filament-static-pages.table_name', 'cms_pages');
+
+        Schema::table($tableName, function (Blueprint $table) {
+            $table->string('titre')->change();
+            $table->string('meta_keywords')->nullable()->change();
+        });
+    }
+};

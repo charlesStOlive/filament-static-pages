@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
@@ -11,6 +11,9 @@
     </script>
     @livewireStyles
     @vite(['resources/css/front/front.css', 'resources/js/front/index.js'])
+    @if (class_exists(\CharlesStOlive\FilamentUi\Colors\UiColors::class))
+        <x-dynamic-component component="filament-ui::colors" />
+    @endif
 
     <style>
         html,
@@ -27,7 +30,9 @@
     </style>
 </head>
 
-<body x-data="frontApp()">
+{{-- Le composant Alpine racine du front (frontApp() du kit vitrine) ; null dans la config : aucun. --}}
+@php($alpineRoot = config('filament-static-pages.front.alpine_root', 'frontApp()'))
+<body @if ($alpineRoot) x-data="{{ $alpineRoot }}" @endif>
     @include($blockView, [
         'block' => $block,
         'mode' => $mode,

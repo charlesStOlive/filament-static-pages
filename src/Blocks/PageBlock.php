@@ -36,9 +36,10 @@ abstract class PageBlock
                     return $label;
                 }
 
-                $anchor = $state['anchor'] ?? 'X';
+                // L'ancre seulement quand le bloc en a une : « CARTES | Ancre : #acces ».
+                $anchor = ltrim((string) ($state['anchor'] ?? ''), '#');
 
-                return sprintf('%s | Ancre : [%s]', $label, $anchor);
+                return $anchor !== '' ? sprintf('%s | Ancre : #%s', $label, $anchor) : $label;
             })
             ->schema(static::schema())
             ->preview(static::preview());

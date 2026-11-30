@@ -29,6 +29,12 @@
         "filament/spatie-laravel-settings-plugin": "^5.0",
         "spatie/laravel-package-tools": "^1.0"
     },
+    "suggest": {
+        "charlesstolive/filament-permission-manager": "Protects the CMS resource, settings and construction widget with explicit permissions.",
+        "charlesstolive/filament-ui": "Shares the configured front colors with block previews and the construction page.",
+        "charlesstolive/livewire-localization": "Multilingual pages (localization.enabled): routes and front language.",
+        "charlesstolive/filament-front-localization": "Multilingual pages (localization.enabled): per-language fields in the back office."
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }

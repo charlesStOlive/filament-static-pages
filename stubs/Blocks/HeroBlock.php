@@ -31,7 +31,7 @@ class HeroBlock extends PageBlock
                         ->schema([
                             ...static::baseFields(),
                             static::titleEditor('title', 'Titre'),
-                            Textarea::make('description')->label('Description'),
+                            static::localized(Textarea::make('description')->label('Description')),
                             static::actionsEditor(),
                         ]),
 

@@ -21,6 +21,45 @@ return [
     'front' => [
         'layout' => 'layouts.front',
         'view' => 'filament-static-pages::livewire.static-page',
+        // Le composant Alpine racine de l'aperçu des blocs dans le B.O. (celui du kit vitrine) ; null : aucun.
+        'alpine_root' => 'frontApp()',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Multilingue
+    |--------------------------------------------------------------------------
+    |
+    | Désactivé : une seule langue, comme avant. Activé, avec
+    | charlesstolive/livewire-localization (langues : config/livewire-localization.php)
+    | et charlesstolive/filament-front-localization :
+    | - le titre, le SEO et les textes des blocs ont une valeur par langue
+    |   (pastilles [FR] [EN] dans le B.O.), une langue vide reprend la langue
+    |   par défaut ;
+    | - les routes existent dans chaque langue, la langue par défaut sans
+    |   préfixe : /pages/x et /en/pages/x, / et /en ;
+    | - le slug est commun aux langues.
+    | Un site existant qui passe au multilingue publie d'abord la migration
+    | localize_cms_pages_table (filament-static-pages:install --localized).
+    |
+    */
+    'localization' => [
+        'enabled' => false,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Liens des blocs
+    |--------------------------------------------------------------------------
+    |
+    | routes : les pages de l'application que les boutons et les cartes
+    | peuvent viser, nom de route => libellé dans le B.O. Une route qui existe
+    | dans chaque langue (Route::localized) est donnée dans la langue de la page.
+    | Exemple : 'filament.admin.auth.login' => 'Connexion au B.O.'
+    |
+    */
+    'links' => [
+        'routes' => [],
     ],
 
     /*

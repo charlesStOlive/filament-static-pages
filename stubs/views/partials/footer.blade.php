@@ -24,11 +24,11 @@
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Navigation</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2">
                     <ul class="space-y-2">
-                        <li><a href="{{ url('/') }}"
+                        <li><a href="{{ \CharlesStOlive\FilamentStaticPages\Support\Localization::homeUrl() }}"
                                 class="text-gray-600 hover:text-primary-500 transition-colors text-sm">Accueil</a></li>
                         @foreach ($footerPages as $page)
-                            <li><a href="{{ route('page', ['slug' => $page->slug]) }}"
-                                    class="text-gray-600 hover:text-primary-500 transition-colors text-sm">{{ $page->titre }}</a>
+                            <li><a href="{{ $page->url() }}"
+                                    class="text-gray-600 hover:text-primary-500 transition-colors text-sm">{{ $page->localizedTitle() }}</a>
                             </li>
                         @endforeach
                     </ul>

@@ -2,6 +2,9 @@
 
 namespace CharlesStOlive\FilamentStaticPages\Blocks\Concerns;
 
+use CharlesStOlive\FilamentStaticPages\Support\Links;
+use CharlesStOlive\FilamentStaticPages\Support\Localization;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -9,13 +12,28 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Support\Str;
 
+/**
+ * Les champs communs des blocs. Quand le multilingue est activé (filament-static-pages.localization.enabled), les
+ * textes (titre, éditeur, texte des boutons, URL externe) sont des champs par langue (pastilles [FR] [EN]) ; sinon ce
+ * sont les champs d'avant. Un bloc de l'application enveloppe ses propres textes avec static::localized().
+ */
 trait HasPageBlockFields
 {
+    /**
+     * Un champ par langue quand le multilingue est activé, le champ tel quel sinon. $requiredDefault : seule la langue
+     * par défaut est obligatoire (les autres la reprennent quand elles sont vides).
+     */
+    public static function localized(Field $field, bool $requiredDefault = false): Field|Component
+    {
+        return Localization::field($field, $requiredDefault);
+    }
+
     public static function baseFields(): array
     {
         return [
@@ -29,20 +47,28 @@ trait HasPageBlockFields
         ];
     }
 
-    public static function titleEditor(string $key = 'title', string $label = 'Titre'): RichEditor
+    public static function titleEditor(string $key = 'title', string $label = 'Titre'): Field|Component
     {
         $fieldName = str_starts_with($key, 'html_') ? $key : 'html_' . $key;
 
-        return RichEditor::make($fieldName)
-            ->label($label)
-            ->required()
-            ->toolbarButtons([
-                'bold',
-                'clearFormatting',
-            ]);
+        return static::localized(
+            RichEditor::make($fieldName)
+                ->label($label)
+                ->toolbarButtons([
+                    'bold',
+                    'clearFormatting',
+                ]),
+            requiredDefault: true,
+        );
     }
 
-    public static function fullEditor(string $key, string $label): RichEditor
+    public static function fullEditor(string $key, string $label): Field|Component
+    {
+        return static::localized(static::richEditor($key, $label));
+    }
+
+    /** L'éditeur complet, sans passage par langue (pour l'envelopper soi-même). */
+    public static function richEditor(string $key, string $label): RichEditor
     {
         $fieldName = str_starts_with($key, 'html_') ? $key : 'html_' . $key;
 
@@ -66,9 +92,10 @@ trait HasPageBlockFields
         return Repeater::make('boutons')
             ->label('Boutons')
             ->schema([
-                TextInput::make('texte')
-                    ->label('Texte du bouton')
-                    ->required(),
+                static::localized(
+                    TextInput::make('texte')->label('Texte du bouton'),
+                    requiredDefault: true,
+                ),
 
                 Select::make('couleur')
                     ->label('Couleur')
@@ -80,50 +107,14 @@ trait HasPageBlockFields
                     ->default('primary')
                     ->required(),
 
-                Section::make([
-                    Select::make('type_lien')
-                        ->label('Type de lien')
-                        ->options([
-                            'page' => 'Page du site',
-                            'externe' => 'URL externe',
-                        ])
-                        ->default('page')
-                        ->live()
-                        ->required(),
-
-                    Select::make('page_id')
-                        ->label('Page')
-                        ->options(fn() => [
-                            'same_page' => 'Rester sur la page',
-                            ...(($model = config('filament-static-pages.model')) ? $model::pluck('titre', 'slug')->toArray() : []),
-                        ])
-                        ->default('same_page')
-                        ->visible(fn($get) => $get('type_lien') === 'page')
-                        ->live()
-                        ->required(fn($get) => $get('type_lien') === 'page'),
-
-                    TextInput::make('ancre')
-                        ->label('Ancre')
-                        ->placeholder('ex: #ma-section')
-                        ->visible(fn($get) => $get('type_lien') === 'page')
-                        ->helperText('Optionnel : section spécifique de la page'),
-
-                    TextInput::make('url_externe')
-                        ->label('URL externe')
-                        ->placeholder('https://exemple.com')
-                        ->visible(fn($get) => $get('type_lien') === 'externe'),
-
-                    Toggle::make('nouvel_onglet')
-                        ->label('Ouvrir dans un nouvel onglet')
-                        ->default(false),
-                ])->contained(false)->columns(3),
+                Section::make(Links::fields())->contained(false)->columns(3),
             ])
             ->collapsible()
             ->maxItems(4)
             ->columns(2)
             ->collapsed()
             ->addActionLabel('Ajouter un bouton')
-            ->itemLabel(fn(array $state): ?string => $state['texte'] ?? null);
+            ->itemLabel(fn(array $state): ?string => Localization::text($state['texte'] ?? null) ?: null);
     }
 
     public static function photoField(): Grid

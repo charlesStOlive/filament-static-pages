@@ -1,0 +1,76 @@
+<?php
+
+{{ uses }}
+use CharlesStOlive\FilamentStaticPages\Models\Page;
+use CharlesStOlive\FilamentStaticPages\RichEditor\Plugins\OrderedListPlugin;
+use CharlesStOlive\FilamentStaticPages\RichEditor\Plugins\PageLinkPlugin;
+
+// Publié par filament-static-pages:install. Toutes les clés : vendor/charlesstolive/filament-static-pages/config.
+return [
+    'table_name' => 'cms_pages',
+
+    'model' => Page::class,
+
+    'route' => [
+        'enabled' => true,
+        'prefix' => 'pages',
+        'name' => 'page',
+        'middleware' => ['web'],
+        'use_static_page_as_home_page' => true,
+        'use_construction_page' => true,
+    ],
+
+    'front' => [
+        'layout' => 'layouts.front',
+        'view' => 'filament-static-pages::livewire.static-page',
+        // Le composant Alpine racine de l'aperçu des blocs dans le B.O. (frontApp() du kit vitrine) ; null : aucun.
+        'alpine_root' => {{ alpine_root }},
+    ],
+
+    // Multilingue (livewire-localization + filament-front-localization) : champs par langue, routes par langue.
+    'localization' => [
+        'enabled' => {{ localized }},
+    ],
+
+    // Les pages de l'application que les boutons et les cartes peuvent viser : nom de route => libellé.
+    'links' => [
+        'routes' => [],
+    ],
+
+    'navigation' => [
+        'enabled' => true,
+        'views' => [
+            'layouts.front',
+            'partials.header',
+            'partials.footer',
+        ],
+    ],
+
+    'settings' => [
+        'class' => {{ settings_class }},
+        'logo_key' => 'logo',
+    ],
+
+    'filament' => [
+        'register_resource' => true,
+        'navigation_group' => 'CMS',
+        'navigation_label' => 'Pages',
+        'navigation_icon' => 'heroicon-o-rectangle-stack',
+        'settings_page' => {{ settings_page }},
+    ],
+
+    'blocks' => [
+{{ blocks }}
+    ],
+
+    'sub_blocks' => [
+{{ sub_blocks }}
+    ],
+
+    'rich_editor' => [
+        'plugins' => [
+            PageLinkPlugin::class,
+            OrderedListPlugin::class,
+        ],
+    ],
+];

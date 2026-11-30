@@ -2,6 +2,8 @@
 
 namespace CharlesStOlive\FilamentStaticPages\Filament\Resources\Pages\Tables;
 
+use CharlesStOlive\FilamentStaticPages\Filament\Resources\Pages\PageResource;
+use CharlesStOlive\FilamentStaticPages\Support\Localization;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -16,11 +18,13 @@ class PagesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->reorderable('order')
+            ->reorderable('order', fn (): bool => PageResource::canReorder())
             ->defaultSort('order', 'asc')
             ->columns([
                 TextColumn::make('titre')
                     ->label('Titre')
+                    // Multilingue : le titre dans la langue du B.O. (la langue par défaut quand elle est vide).
+                    ->state(fn ($record): string => Localization::text($record->titre))
                     ->searchable()
                     ->sortable(),
 
@@ -32,6 +36,7 @@ class PagesTable
 
                 ToggleColumn::make('is_homepage')
                     ->label('Page d’accueil')
+                    ->disabled(fn ($record): bool => ! PageResource::canEdit($record))
                     ->beforeStateUpdated(function ($record, $state) {
                         if (! $state) {
                             return;
@@ -47,10 +52,12 @@ class PagesTable
                     }),
 
                 ToggleColumn::make('is_in_header')
-                    ->label('Dans le header'),
+                    ->label('Dans le header')
+                    ->disabled(fn ($record): bool => ! PageResource::canEdit($record)),
 
                 ToggleColumn::make('is_in_footer')
-                    ->label('Dans le footer'),
+                    ->label('Dans le footer')
+                    ->disabled(fn ($record): bool => ! PageResource::canEdit($record)),
 
                 TextColumn::make('order')
                     ->label('Ordre')
@@ -60,7 +67,7 @@ class PagesTable
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'published' => 'success',
                         'draft' => 'warning',
                         'archived' => 'danger',
@@ -96,7 +103,7 @@ class PagesTable
                     ->icon('heroicon-o-eye')
                     ->tooltip('Voir la page')
                     ->url(
-                        fn($record) => $record->slug
+                        fn ($record) => $record->slug
                             ? route(config('filament-static-pages.route.name', 'page'), [
                                 'slug' => $record->slug,
                             ])
@@ -104,7 +111,7 @@ class PagesTable
                     )
                     ->openUrlInNewTab()
                     ->color('gray')
-                    ->visible(fn($record) => $record->status === 'published'),
+                    ->visible(fn ($record) => $record->status === 'published'),
 
                 DeleteAction::make()
                     ->label('')

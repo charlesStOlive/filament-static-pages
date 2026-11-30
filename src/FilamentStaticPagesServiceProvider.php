@@ -2,11 +2,15 @@
 
 namespace CharlesStOlive\FilamentStaticPages;
 
+use CharlesStOlive\FilamentStaticPages\Blocks\SubBlockRegistry;
+use CharlesStOlive\FilamentStaticPages\Commands\InstallCommand;
+use CharlesStOlive\FilamentStaticPages\Support\Localization;
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use CharlesStOlive\FilamentStaticPages\Blocks\SubBlockRegistry;
-use CharlesStOlive\FilamentStaticPages\Commands\InstallCommand;
 
 class FilamentStaticPagesServiceProvider extends PackageServiceProvider
 {
@@ -16,6 +20,7 @@ class FilamentStaticPagesServiceProvider extends PackageServiceProvider
             ->name('filament-static-pages')
             ->hasConfigFile()
             ->hasViews()
+            ->hasTranslations()
             ->hasRoute('web')
             ->hasMigration('create_cms_pages_table')
             ->hasCommand(InstallCommand::class);
@@ -25,6 +30,17 @@ class FilamentStaticPagesServiceProvider extends PackageServiceProvider
     {
         // Namespace 'filament-static-pages' → resources/views
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'filament-static-pages');
+
+        // <x-filament-static-pages::locale-switcher />, <x-filament-static-pages::alternate-links />
+        Blade::anonymousComponentPath(__DIR__ . '/../resources/views/components', 'filament-static-pages');
+
+        Localization::assertInstalled();
+
+        // Les vues du plugin dans le B.O. (aperçu des blocs, widget du mode construction) ont leur propre feuille : le
+        // thème du panel de l'application n'a pas à scanner le plugin. Publiée par `php artisan filament:assets`.
+        FilamentAsset::register([
+            Css::make('filament-static-pages', __DIR__ . '/../resources/css/filament-static-pages.css'),
+        ], 'charlesstolive/filament-static-pages');
 
         // Register sub-blocks from config
         foreach (config('filament-static-pages.sub_blocks', []) as $class) {
@@ -76,6 +92,9 @@ class FilamentStaticPagesServiceProvider extends PackageServiceProvider
             static $siteLogo = null;
             static $siteLogoResolved = false;
 
+            // Les pages et le logo sont lus une fois ; la langue (titre des pages, logo par langue) se choisit à chaque
+            // rendu : $page->localizedTitle() dans les vues, Localization::pick() pour le logo.
+
             $headerPages ??= $pageModel::query()
                 ->where('is_in_header', true)
                 ->where('status', 'published')
@@ -96,7 +115,7 @@ class FilamentStaticPagesServiceProvider extends PackageServiceProvider
             $view->with([
                 'headerPages' => $headerPages,
                 'footerPages' => $footerPages,
-                'siteLogo' => $siteLogo,
+                'siteLogo' => Localization::pick($siteLogo),
             ]);
         });
     }

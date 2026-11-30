@@ -3,7 +3,7 @@
         <div class="flex justify-between items-center h-16">
             <!-- Logo -->
             <div class="flex-shrink-0">
-                <a href="{{ url('/') }}" class="flex items-center">
+                <a href="{{ \CharlesStOlive\FilamentStaticPages\Support\Localization::homeUrl() }}" class="flex items-center">
                     @if (!empty($siteLogo))
                         <img src="{{ Storage::url($siteLogo) }}" alt="Logo" class="p-2 h-16 w-32 object-contain">
                     @else
@@ -19,14 +19,14 @@
 
             <!-- Desktop Navigation -->
             <div class="hidden md:flex items-center space-x-8">
-                <a href="{{ url('/') }}"
+                <a href="{{ \CharlesStOlive\FilamentStaticPages\Support\Localization::homeUrl() }}"
                     class="{{ request()->is('/') ? 'text-primary-500 font-bold' : 'text-gray-700 hover:text-primary-500' }} px-3 py-2 text-sm font-medium transition-colors">
                     Accueil
                 </a>
                 @foreach ($headerPages as $page)
-                    <a href="{{ route('page', ['slug' => $page->slug]) }}"
+                    <a href="{{ $page->url() }}"
                         class="{{ request()->route('slug') === $page->slug ? 'text-primary-500 font-bold' : 'text-gray-700 hover:text-primary-500' }} px-3 py-2 text-sm font-medium transition-colors">
-                        {{ $page->titre }}
+                        {{ $page->localizedTitle() }}
                     </a>
                 @endforeach
                 @if (isset($hasForm) && $hasForm)
@@ -40,6 +40,9 @@
                     </a>
                 @endif
 
+
+                {{-- Multilingue : FR | EN (rien sur un site d'une seule langue). --}}
+                <x-filament-static-pages::locale-switcher class="text-gray-700" />
             </div>
 
             <!-- Mobile menu button -->
@@ -59,14 +62,14 @@
         <!-- Mobile Navigation -->
         <div x-show="mobileMenuOpen" x-transition class="md:hidden pb-4">
             <div class="flex flex-col space-y-2">
-                <a href="{{ url('/') }}"
+                <a href="{{ \CharlesStOlive\FilamentStaticPages\Support\Localization::homeUrl() }}"
                     class="{{ request()->is('/') ? 'text-primary-500 font-bold' : 'text-gray-700 hover:text-primary-700' }} px-3 py-2 text-sm font-medium transition-colors">
                     Accueil
                 </a>
                 @foreach ($headerPages as $page)
-                    <a href="{{ route('page', ['slug' => $page->slug]) }}"
+                    <a href="{{ $page->url() }}"
                         class="{{ request()->route('slug') === $page->slug ? 'text-primary-500 font-bold' : 'text-gray-700 hover:text-primary-700' }} px-3 py-2 text-sm font-medium transition-colors">
-                        {{ $page->titre }}
+                        {{ $page->localizedTitle() }}
                     </a>
                 @endforeach
                 @if (isset($hasForm) && $hasForm)

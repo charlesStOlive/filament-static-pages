@@ -33,7 +33,7 @@ class NewContentBlock extends PageBlock
                         ->schema([
                             ...static::baseFields(),
                             static::titleEditor('title', 'Titre'),
-                            Textarea::make('description')->label('Description'),
+                            static::localized(Textarea::make('description')->label('Description')),
                             Builder::make('subcontents')
                                 ->label('Contenu de la section')
                                 ->collapsible()

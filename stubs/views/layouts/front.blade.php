@@ -14,10 +14,16 @@
 
     <title>{{ $title ?? config('app.name') }}</title>
 
+    {{-- Multilingue : la même page dans les autres langues (rien sur un site d'une seule langue). --}}
+    <x-filament-static-pages::alternate-links />
+
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     {{-- Adapte les chemins selon ta configuration Vite --}}
     @vite(['resources/css/front/front.css', 'resources/js/front/index.js'])
+    @if (class_exists(\CharlesStOlive\FilamentUi\Colors\UiColors::class))
+        <x-dynamic-component component="filament-ui::colors" />
+    @endif
     @livewireStyles
 
     @stack('styles')

@@ -1,30 +1,43 @@
 @php
-    $settingsClass = config('filament-static-pages.settings.class');
-    $settings = app($settingsClass);
+    use CharlesStOlive\FilamentStaticPages\Support\Localization;
+
+    // Les réglages du site : le logo et les textes de construction peuvent être par langue (multilingue activé),
+    // l'email et le téléphone n'existent que sur les sites qui les ont.
+    $settings = filament_static_pages_settings();
+    $construction = data_get($settings, 'construction', []);
+    $logo = Localization::pick(data_get($settings, config('filament-static-pages.settings.logo_key', 'logo')));
+    $email = data_get($settings, 'email');
+    $telephone = data_get($settings, 'telephone');
 @endphp
 
 <div class="bg-white p-8 rounded-lg shadow-lg text-center max-w-md w-full">
     {{-- Logo si disponible --}}
-    @if($settings->logo)
+    @if ($logo)
         <div class="mb-6">
-            <img src="{{ Storage::url($settings->logo) }}" alt="Logo" class="h-16 mx-auto">
+            <img src="{{ Storage::url($logo) }}" alt="Logo" class="h-16 mx-auto">
         </div>
     @endif
 
     {{-- Titre de maintenance --}}
     <h1 class="text-2xl font-bold text-gray-800 mb-4">
-        {{ $settings->construction['titre'] ?? 'Site en maintenance' }}
+        {{ Localization::text($construction['titre'] ?? null) ?: 'Site en maintenance' }}
     </h1>
 
     {{-- Description --}}
     <p class="text-gray-600 mb-6 leading-relaxed">
-        {{ $settings->construction['description'] ?? 'Nous travaillons actuellement sur notre site.' }}
+        {{ Localization::text($construction['description'] ?? null) ?: 'Nous travaillons actuellement sur notre site.' }}
     </p>
 
     {{-- Informations de contact --}}
-    <div class="text-sm text-gray-500 space-y-1">
-        <p class="font-medium">Nous contacter :</p>
-        <p>{{ $settings->email }}</p>
-        <p>{{ $settings->telephone }}</p>
-    </div>
+    @if ($email || $telephone)
+        <div class="text-sm text-gray-500 space-y-1">
+            <p class="font-medium">{{ __('filament-static-pages::front.construction.contact') }}</p>
+            @if ($email)
+                <p>{{ $email }}</p>
+            @endif
+            @if ($telephone)
+                <p>{{ $telephone }}</p>
+            @endif
+        </div>
+    @endif
 </div>

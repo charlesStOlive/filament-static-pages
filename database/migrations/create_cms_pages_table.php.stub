@@ -14,10 +14,13 @@ return new class extends Migration
             return;
         }
 
-        Schema::create($tableName, function (Blueprint $table) {
+        // Multilingue : un tableau par langue en JSON ({"fr": "…", "en": "…"}), qui peut dépasser 255 caractères.
+        $localized = (bool) config('filament-static-pages.localization.enabled', false);
+
+        Schema::create($tableName, function (Blueprint $table) use ($localized) {
             $table->id();
 
-            $table->string('titre');
+            $localized ? $table->text('titre') : $table->string('titre');
             $table->string('slug')->unique();
 
             $table->json('meta_data')->nullable();
@@ -36,7 +39,7 @@ return new class extends Migration
             $table->integer('order')->default(0);
 
             $table->text('meta_description')->nullable();
-            $table->string('meta_keywords')->nullable();
+            $localized ? $table->text('meta_keywords')->nullable() : $table->string('meta_keywords')->nullable();
 
             $table->timestamp('published_at')->nullable();
 

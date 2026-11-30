@@ -1,0 +1,71 @@
+/* filament-static-pages : les vues du plugin dans le B.O. (aperçu des blocs, widget du mode construction), sans
+   dépendre du thème du panel de l'application. Couleurs des variables de Filament (et donc de filament-ui).
+   Déclarée par FilamentAsset (FilamentStaticPagesServiceProvider), publiée par `php artisan filament:assets`. */
+
+/* ── Aperçu d'un bloc ─────────────────────────────────────────────────────── */
+
+.fi-sp-preview-frame {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.5rem;
+    background: #fff;
+}
+.dark .fi-sp-preview-frame { border-color: var(--gray-700); }
+
+/* La langue de l'aperçu (multilingue). Filament rend l'aperçu inerte (pointer-events: none) et pose un calque (z-index 1)
+   qui ouvre la fenêtre du bloc : la bascule passe au-dessus et reprend les clics. */
+.fi-sp-preview-locales {
+    position: relative; z-index: 2; pointer-events: auto;
+    display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem;
+    margin-bottom: 0.375rem;
+}
+.fi-sp-preview-locales-label { margin-right: 0.25rem; font-size: 0.75rem; color: var(--gray-500); }
+.fi-sp-preview-locale {
+    padding: 0.1875rem 0.4375rem; border-radius: 0.375rem;
+    font-size: 0.6875rem; font-weight: 600; line-height: 1; letter-spacing: 0.04em;
+    border: 1px solid var(--gray-300); color: var(--gray-600); background: transparent;
+    cursor: pointer; transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.fi-sp-preview-locale:hover { border-color: var(--primary-500); color: var(--primary-600); }
+.fi-sp-preview-locale--active,
+.fi-sp-preview-locale--active:hover { border-color: var(--primary-600); background: var(--primary-600); color: #fff; }
+.dark .fi-sp-preview-locale { border-color: var(--gray-600); color: var(--gray-300); }
+.dark .fi-sp-preview-locale--active { border-color: var(--primary-500); background: var(--primary-500); color: var(--gray-950); }
+
+/* ── Widget du mode construction ─────────────────────────────────────────── */
+
+.fi-sp-construction { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.fi-sp-construction-status { display: flex; align-items: center; gap: 0.75rem; }
+.fi-sp-construction-icon { width: 2rem; height: 2rem; flex-shrink: 0; }
+.fi-sp-construction-icon--on { color: var(--warning-500); }
+.fi-sp-construction-icon--off { color: var(--success-500); }
+
+.fi-sp-construction-title { font-size: 1.125rem; font-weight: 600; color: var(--gray-950); }
+.dark .fi-sp-construction-title { color: var(--gray-100); }
+.fi-sp-construction-text { font-size: 0.875rem; color: var(--gray-500); }
+.dark .fi-sp-construction-text { color: var(--gray-400); }
+.fi-sp-construction-state { font-weight: 500; }
+.fi-sp-construction-state--on { color: var(--warning-600); }
+.fi-sp-construction-state--off { color: var(--success-600); }
+.dark .fi-sp-construction-state--on { color: var(--warning-400); }
+.dark .fi-sp-construction-state--off { color: var(--success-400); }
+
+.fi-sp-construction-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+.fi-sp-construction-alert {
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    margin-top: 1rem; padding: 0.75rem;
+    border: 1px solid var(--warning-200); border-radius: 0.5rem;
+    background: var(--warning-50);
+    font-size: 0.875rem; color: var(--warning-800);
+}
+.dark .fi-sp-construction-alert {
+    border-color: var(--warning-800);
+    background: color-mix(in oklab, var(--warning-900) 20%, transparent);
+    color: var(--warning-200);
+}
+.fi-sp-construction-alert-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin-top: 0.125rem; color: var(--warning-500); }
+.fi-sp-construction-alert-title { font-weight: 500; }
+.fi-sp-construction-alert-text { margin-top: 0.25rem; color: var(--warning-700); }
+.dark .fi-sp-construction-alert-text { color: var(--warning-300); }

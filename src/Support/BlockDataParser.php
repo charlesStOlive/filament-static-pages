@@ -30,6 +30,10 @@ class BlockDataParser
 
     private function processDataValue(string $key, mixed $value): mixed
     {
+        // Multilingue : un champ par langue (['fr' => …, 'en' => …]) donne la valeur de la langue de la page, puis se
+        // traite comme un champ simple (html_*, image_*…). Sans multilingue, rien ne change.
+        $value = Localization::pick($value);
+
         if ($value === null || $value === '') {
             return $value;
         }
@@ -231,7 +235,10 @@ class BlockDataParser
                 $beforeHref = preg_replace('/\s*rel=["\'][^"\']*["\']/i', '', $beforeHref);
                 $afterHref = preg_replace('/\s*rel=["\'][^"\']*["\']/i', '', $afterHref);
 
-                return '<a' . $beforeHref . 'href="' . $matches[2] . '"' . $afterHref . '>';
+                // Un lien vers une autre page du site mène à sa version dans la langue de la page affichée.
+                $href = Localization::url(html_entity_decode($matches[2], ENT_QUOTES | ENT_HTML5));
+
+                return '<a' . $beforeHref . 'href="' . e($href) . '"' . $afterHref . '>';
             },
             $content
         );

@@ -2,6 +2,7 @@
 
 namespace CharlesStOlive\FilamentStaticPages\RichEditor\Plugins;
 
+use CharlesStOlive\FilamentStaticPages\Support\Links;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -70,14 +71,10 @@ class PageLinkPlugin implements RichContentPlugin
                         ->required(),
                     Select::make('page_id')
                         ->label('Page')
-                        ->options(function () {
-                            $modelClass = config('filament-static-pages.model');
-
-                            return [
-                                'same_page' => 'Rester sur la page',
-                                ...$modelClass::where('status', 'published')->pluck('titre', 'slug')->toArray(),
-                            ];
-                        })
+                        ->options(fn () => [
+                            'same_page' => 'Rester sur la page',
+                            ...Links::pageOptions(publishedOnly: true),
+                        ])
                         ->default('same_page')
                         ->selectablePlaceholder(false)
                         ->visible(fn($get) => $get('type_lien') === 'page')
@@ -103,7 +100,9 @@ class PageLinkPlugin implements RichContentPlugin
                         if ($data['page_id'] === 'same_page') {
                             $href = !empty($data['ancre']) ? $data['ancre'] : '#';
                         } else {
-                            $href = '/' . $data['page_id'];
+                            // L'adresse relative de la page (préfixe des routes compris), dans la langue par défaut :
+                            // le front la donne dans la langue de la page affichée (BlockDataParser).
+                            $href = route(config('filament-static-pages.route.name', 'page'), ['slug' => $data['page_id']], false);
                             if (!empty($data['ancre'])) {
                                 $href .= $data['ancre'];
                             }

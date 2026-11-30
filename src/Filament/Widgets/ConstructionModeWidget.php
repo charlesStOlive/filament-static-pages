@@ -30,12 +30,16 @@ class ConstructionModeWidget extends Widget
 
     public function mount(): void
     {
+        abort_unless(static::canView(), 403);
+
         $settings = app(config('filament-static-pages.settings.class'));
         $this->isActive = $settings->construction['activate'] ?? false;
     }
 
     public function toggleConstruction(): void
     {
+        abort_unless(static::canView(), 403);
+
         $settings = app(config('filament-static-pages.settings.class'));
         $construction = $settings->construction;
         $construction['activate'] = ! $construction['activate'];
@@ -45,7 +49,7 @@ class ConstructionModeWidget extends Widget
         $this->isActive = $construction['activate'];
 
         Notification::make()
-            ->title('Mode construction ' . ($construction['activate'] ? 'activé' : 'désactivé'))
+            ->title('Mode construction '.($construction['activate'] ? 'activé' : 'désactivé'))
             ->success()
             ->send();
     }
